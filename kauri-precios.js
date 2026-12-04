@@ -62,6 +62,8 @@ window.KAURI_TARIFAS = {
     temporadas: [
       { desde: "2026-11-13", hasta: "2026-11-16", noche: 2200, nombre: "Puente de la Revolución" },
       { desde: "2026-12-23", hasta: "2027-01-03", noche: 3000, nombre: "Fiestas de fin de año" },   // $3,000 (Dalí, 13 oct 2026; antes $2,600)
+      { desde: "2026-12-23", hasta: "2026-12-26", noche: 2350, nombre: "Navidad" },   // Dalí, 4 dic 2026: depa vacío en dic → Navidad a $2,350 (Airbnb $2,886 publicado)
+      { desde: "2026-12-26", hasta: "2026-12-31", noche: 2000, nombre: "Fin de año" },   // Dalí, 4 dic 2026: resto de dic a $2,000 (Airbnb $2,456); Año Nuevo 31 dic sigue en $3,000
       { desde: "2027-01-29", hasta: "2027-02-01", noche: 2200, nombre: "Puente de la Constitución" },
       { desde: "2027-03-12", hasta: "2027-03-15", noche: 2200, nombre: "Puente de Benito Juárez" },
       { desde: "2027-03-20", hasta: "2027-03-28", noche: 2600, nombre: "Semana Santa" }
