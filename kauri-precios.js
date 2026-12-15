@@ -66,7 +66,7 @@ window.KAURI_TARIFAS = {
       { desde: "2026-12-26", hasta: "2026-12-31", noche: 2000, nombre: "Fin de año" },   // Dalí, 4 dic 2026: resto de dic a $2,000 (Airbnb $2,456); Año Nuevo 31 dic sigue en $3,000
       { desde: "2027-01-29", hasta: "2027-02-01", noche: 2200, nombre: "Puente de la Constitución" },
       { desde: "2027-03-12", hasta: "2027-03-15", noche: 2200, nombre: "Puente de Benito Juárez" },
-      { desde: "2027-03-20", hasta: "2027-03-28", noche: 2600, nombre: "Semana Santa" }
+      { desde: "2027-03-20", hasta: "2027-03-28", noche: 2850, nombre: "Semana Santa" }   // Dalí, 5 dic 2026: 2,850
     ]
   },
   /* Servidor de cobros (casa-kauri/operacion/kauri-pagos, Cloudflare Worker). Vacío = la solicitud se manda por WhatsApp.
