@@ -51,18 +51,20 @@
     <a class="b wa" id="wa">Prefiero que me ayuden por WhatsApp</a>
     <ul>
       <li>No aplica del 3 al 10 de enero, en puentes, Semana Santa ni fiestas de fin de año.</li>
+      <li id="soloCasa" hidden>El cupón es para Casa Kauri. El departamento va en su precio directo.</li>
       <li>Mínimo 2 noches y sujeto a disponibilidad. El calendario muestra las fechas libres.</li>
       <li>Es un cupón por estancia y no se suma a otras promociones.</li>
       <li>Consulta los <a href="terminos.html">términos</a> y el <a href="aviso-privacidad.html">aviso de privacidad</a>.</li>
     </ul>
   </div>
 </main>
-<script src="kauri-precios.js?v=12"></script>
+<script src="kauri-precios.js?v=13"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)},c=(new URLSearchParams(location.search).get("c")||"").toUpperCase();
-  if(c!=="VUELVE")c="KAURI27";
-  var vuelve=c==="VUELVE",T=KAURI_TARIFAS,vence=T.casa.cupones[c].vence,p=vence.split("-"),fin=new Date(+p[0],p[1]-1,+p[2],23,59,59),vivo=new Date()<=fin;
+  /* solo códigos que el servidor de cobros ya reconoce: DIRECTO = ya se hospedó; CONDALI = preguntó (solo casa) */
+  if(c!=="DIRECTO")c="CONDALI";
+  var vuelve=c==="DIRECTO",T=KAURI_TARIFAS,vence="2027-01-31",p=vence.split("-"),fin=new Date(+p[0],p[1]-1,+p[2],23,59,59),vivo=new Date()<=fin;
   var M=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   $("t").textContent=vuelve?"Qué gusto volver a recibirte":"Tu cupón para venir en 2027";
   $("s").textContent=vuelve?"Ya nos conoces, así que esta es tu tarifa de huésped que regresa.":"Un día nos preguntaste por Kauri. Esta es tu tarifa por reservar directo con nosotros.";
@@ -71,10 +73,10 @@
   /* precio de muestra con el mismo motor de la página: viernes a domingo de un fin de semana sin temporada (16–18 abr 2027) */
   var a=new Date(2027,3,16),b=new Date(2027,3,18),h="";
   [["casa","Casa Kauri","Casa completa para 8, con alberca privada climatizada, en La Peñita.","index.html",8],["depa","Departamento Kauri","Loft completo para 6, a 100 m del mar, en Guayabitos.","departamento.html",6]].forEach(function(x){
-    var n=kauriPrecio(x[0],a,b,0,{},x[4]),q=kauriPrecio(x[0],a,b,0,{cupon:c},x[4]);
-    h+='<div class="op"><h2>'+x[1]+"</h2><div>"+x[2]+'</div><div class="pr">Fin de semana, 2 noches: '+(q.total<n.total?"<s>"+kauriMoneda(n.total)+"</s> ":"")+"<b>"+kauriMoneda(q.total)+'</b> en total, ya con limpieza</div><a class="b" href="'+x[3]+(vivo?"?cupon="+c:"")+'#disponibilidad">Ver fechas libres'+(vivo?" con mi cupón":"")+"</a></div>";
+    var ap=!!(T[x[0]].cupones||{})[c],n=kauriPrecio(x[0],a,b,0,{},x[4]),q=kauriPrecio(x[0],a,b,0,{cupon:c},x[4]);
+    h+='<div class="op"><h2>'+x[1]+"</h2><div>"+x[2]+'</div><div class="pr">Fin de semana, 2 noches: '+(q.total<n.total?"<s>"+kauriMoneda(n.total)+"</s> ":"")+"<b>"+kauriMoneda(q.total)+'</b> en total, ya con limpieza</div><a class="b" href="'+x[3]+(vivo&&ap?"?cupon="+c:"")+'#disponibilidad">Ver fechas libres'+(vivo&&ap?" con mi cupón":"")+"</a></div>";
   });
-  $("ops").innerHTML=h;
+  $("ops").innerHTML=h;$("soloCasa").hidden=vuelve;
   $("wa").href="https://wa.me/525628544253?text="+encodeURIComponent("Hola, tengo el cupón "+c+" y quiero ver fechas para 2027.");
   $("cp").onclick=function(){var s=this;navigator.clipboard.writeText(c).then(function(){s.textContent="Copiado"},function(){s.textContent=c});};
 })();
