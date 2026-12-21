@@ -34,6 +34,10 @@ window.KAURI_TARIFAS = {
          puentes, fiestas ni Semana Santa. Es el precio especial por reserva anticipada que se da en el chat (19 oct 2026). */
       ANTICIPADA: { tipo: "tope", noche: 3500 },
       DIRECTO: { tipo: "tope", noche: 3500, motivo: "reserva directa" },   // el que da Dalí en el chat a quien llega de la pauta (24 oct 2026)
+      /* 21 dic 2026: campaña a contactos anteriores (cupon.html). VUELVE = ya se hospedó, misma tarifa que DIRECTO.
+         KAURI27 = preguntó y no reservó, misma tarifa que CONDALI. No aplican en puentes, fiestas, Semana Santa ni 3–10 ene. */
+      VUELVE: { tipo: "tope", noche: 3500, vence: "2027-01-31", motivo: "huésped que regresa" },
+      KAURI27: { tipo: "tope", noche: 3750, semana: 3500, vence: "2027-01-31", motivo: "reserva directa" },
       CONDALI: { tipo: "tope", noche: 3750, semana: 3500, motivo: "reserva directa" }   // solo lo da Dalí en el chat: $3,750 vie–sáb y $3,500 dom–jue (24 nov 2026)
     },
     temporadas: [
@@ -57,6 +61,8 @@ window.KAURI_TARIFAS = {
       NOVIEMBRE: { desde: "2026-11-13", hasta: "2026-11-16", noche: 1750, vence: "2026-10-16" },   // puente nov, pareja (Dalí, 12 oct 2026); en la casa el mismo código vale 20–22 nov
       /* mismo código que en la casa (26 oct 2026): el fin de semana baja de $1,800 a $1,700; entre semana se queda en $1,500
          porque el tope nunca sube. Promedio real del depa ~$1,500, ideal $1,600 o más: $1,700 sigue arriba del ideal. */
+      VUELVE: { tipo: "tope", noche: 1700, vence: "2027-01-31", motivo: "huésped que regresa" },   // 21 dic 2026, igual que DIRECTO
+      KAURI27: { tipo: "tope", noche: 1700, vence: "2027-01-31", motivo: "reserva directa" },
       DIRECTO: { tipo: "tope", noche: 1700, motivo: "reserva directa" }
     },
     temporadas: [
