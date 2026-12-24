@@ -43,7 +43,8 @@ window.KAURI_TARIFAS = {
       { desde: "2027-01-03", hasta: "2027-01-11", noche: 4000, nombre: "Temporada de enero" },   // solo 3–10 ene desde el 15 dic 2026 (Dalí: «sí, hazlo»); antes era todo enero. Del 11 al 28 rige la tarifa base y sí aplica CONDALI: $3,500 dom–jue
       { desde: "2027-01-29", hasta: "2027-02-01", noche: 4200, nombre: "Puente de la Constitución" },
       { desde: "2027-03-12", hasta: "2027-03-15", noche: 4200, nombre: "Puente de Benito Juárez" },
-      { desde: "2027-03-20", hasta: "2027-03-28", noche: 4500, nombre: "Semana Santa" }
+      { desde: "2027-03-20", hasta: "2027-03-28", noche: 6000, nombre: "Semana Santa" },   // Dalí, 23 dic 2026: «sube precios Semana Santa» (era 4,500); Airbnb 26–27 mar a $7,500 publicado ≈ $6,100 limpios
+      { desde: "2027-03-28", hasta: "2027-04-04", noche: 4500, nombre: "Semana de Pascua" }   // 23 dic 2026: antes iba a tarifa base; comparables en la mediana (informe Mercado y anuncios Kauri 2027)
     ]
   },
   depa: {
