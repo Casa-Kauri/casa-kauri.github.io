@@ -34,7 +34,10 @@ window.KAURI_TARIFAS = {
          puentes, fiestas ni Semana Santa. Es el precio especial por reserva anticipada que se da en el chat (19 oct 2026). */
       ANTICIPADA: { tipo: "tope", noche: 3500 },
       DIRECTO: { tipo: "tope", noche: 3500, motivo: "reserva directa" },   // el que da Dalí en el chat a quien llega de la pauta (24 oct 2026)
-      CONDALI: { tipo: "tope", noche: 3750, semana: 3500, motivo: "reserva directa" }   // solo lo da Dalí en el chat: $3,750 vie–sáb y $3,500 dom–jue (24 nov 2026)
+      CONDALI: { tipo: "tope", noche: 3750, semana: 3500, motivo: "reserva directa" },   // solo lo da Dalí en el chat: $3,750 vie–sáb y $3,500 dom–jue (24 nov 2026)
+      /* tipo "pct": baja ese porcentaje de cualquier noche en [desde, hasta), también en puentes y Semana Santa; la limpieza no cambia.
+         Regalo de Dalí a la familia de Osvaldo, a quien un tercero intentó estafar con nuestro alojamiento (27 dic 2026). */
+      OSVALDO10: { tipo: "pct", pct: 10, desde: "2027-01-01", hasta: "2028-01-01", vence: "2027-12-31" }
     },
     temporadas: [
       { desde: "2026-11-13", hasta: "2026-11-16", noche: 4200, nombre: "Puente de la Revolución" },
@@ -58,7 +61,8 @@ window.KAURI_TARIFAS = {
       NOVIEMBRE: { desde: "2026-11-13", hasta: "2026-11-16", noche: 1750, vence: "2026-10-16" },   // puente nov, pareja (Dalí, 12 oct 2026); en la casa el mismo código vale 20–22 nov
       /* mismo código que en la casa (26 oct 2026): el fin de semana baja de $1,800 a $1,700; entre semana se queda en $1,500
          porque el tope nunca sube. Promedio real del depa ~$1,500, ideal $1,600 o más: $1,700 sigue arriba del ideal. */
-      DIRECTO: { tipo: "tope", noche: 1700, motivo: "reserva directa" }
+      DIRECTO: { tipo: "tope", noche: 1700, motivo: "reserva directa" },
+      OSVALDO10: { tipo: "pct", pct: 10, desde: "2027-01-01", hasta: "2028-01-01", vence: "2027-12-31" }   // mismo regalo que en la casa
     },
     temporadas: [
       { desde: "2026-11-13", hasta: "2026-11-16", noche: 2200, nombre: "Puente de la Revolución" },
@@ -117,6 +121,10 @@ window.kauriPrecio = function (prop, llegada, salida, mascotas, ctx, personas) {
       var porque = cup.motivo || "reserva anticipada";
       precio = tope; motivo = "Precio especial de " + porque; usoCupon = true;
       etiqueta = (finde ? "Viernes y sábado" : "Domingo a jueves") + " · cupón " + codigo + " · " + porque;
+    }
+    if (cup && cup.tipo === "pct" && key >= cup.desde && key < cup.hasta) {
+      precio = Math.round(precio * (100 - cup.pct) / 100); motivo = cup.pct + " % de descuento"; usoCupon = true;
+      etiqueta += " · cupón " + codigo + " · " + cup.pct + " % menos";
     }
     if (!temp && !motivo && T.ancla && precio < T.ancla) { motivo = "Precio preferencial de reserva directa"; etiqueta = (finde ? "Viernes y sábado" : "Domingo a jueves") + " · precio preferencial de reserva directa"; }
     if (T.ancla && precio < T.ancla) { especial = true; ahorro += T.ancla - precio; }
