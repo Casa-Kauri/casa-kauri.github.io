@@ -1,10 +1,12 @@
-# Sincroniza la disponibilidad desde Airbnb cada 3 horas (y a mano desde la pestaña Actions).
+# Sincroniza la disponibilidad desde Airbnb dos veces por hora (GitHub se salta corridas programadas: el 28 dic 2026 pasaron 10 h sin leer; y a mano desde la pestaña Actions).
 # Los enlaces iCal son secretos del repo: ICAL_CASA y ICAL_DEPA. Solo se publican fechas ocupadas.
 name: Disponibilidad desde Airbnb
 on:
   schedule:
-    - cron: "17 */3 * * *"
+    - cron: "17,47 * * * *"
   workflow_dispatch:
+  push:   # tambien corre al publicar un cambio de este archivo
+    paths: [".github/workflows/disponibilidad.yml"]
 permissions:
   contents: write
 jobs:
