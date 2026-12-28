@@ -87,7 +87,7 @@
   <div id="bad" class="alert" hidden></div>
   <section id="flow">
     <h1>Confirma tu reserva</h1>
-    <p class="lead">Tres pasos y tus fechas quedan apartadas con el 50 % de anticipo. El resto se paga antes de llegar.</p>
+    <p class="lead">Tres pasos y tus fechas quedan apartadas con el <span class="pct">50</span> % de anticipo. El resto se paga antes de llegar.</p>
     <div class="grid">
       <div>
         <div class="step">
@@ -110,7 +110,7 @@
         </form>
         <div class="step pay">
           <h2><span class="n">3</span>Aparta con tu anticipo</h2>
-          <span>Anticipo del 50 % para apartar</span>
+          <span>Anticipo del <span class="pct">50</span> % para apartar</span>
           <b class="big" id="pAnt"></b>
           <span id="pSaldo"></span>
           <button type="button" class="btn" id="go"><i class="ph ph-lock-simple" aria-hidden="true"></i><span id="goTxt">Enviar solicitud de reserva</span></button>
@@ -125,7 +125,7 @@
             <p class="pl" id="sLugar"></p>
             <div id="lines"></div>
             <div class="ln t"><span>Total</span><span id="sTot"></span></div>
-            <div class="ln a"><span>Anticipo hoy (50 %)</span><span id="sAnt"></span></div>
+            <div class="ln a"><span>Anticipo hoy (<span class="pct">50</span> %)</span><span id="sAnt"></span></div>
             <div class="ln"><span>Saldo antes de llegar</span><span id="sSal"></span></div>
             <p class="pol" id="sPol"></p>
           </div>
@@ -147,7 +147,7 @@
   </section>
 </main>
 
-<script src="kauri-precios.js?v=15"></script>
+<script src="kauri-precios.js?v=16"></script>
 <script>
 (function(){
   var q=new URLSearchParams(location.search),prop=q.get("p")==="depa"?"depa":"casa",T=KAURI_TARIFAS[prop];
@@ -160,13 +160,15 @@
   function pd(s){var p=(s||"").split("-");if(p.length!==3)return null;var d=new Date(+p[0],p[1]-1,+p[2]);return isNaN(d)?null:d;}
   function fmt(d,yr){return d.getDate()+" de "+MES[d.getMonth()]+(yr?" de "+d.getFullYear():"");}
   function k(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
-  var A=pd(q.get("in")),B=pd(q.get("out")),G=Math.min(T.max,Math.max(1,+q.get("g")||2)),Mm=0,CUP=(q.get("cupon")||"").trim().toUpperCase();
+  var A=pd(q.get("in")),B=pd(q.get("out")),G=Math.min(T.max,Math.max(1,+q.get("g")||2)),Mm=0,CUP=(q.get("cupon")||"").trim().toUpperCase(),PCT=q.get("pct")==="30"?30:0;
+  if(PCT)document.querySelectorAll(".pct").forEach(function(e){e.textContent=PCT;});
+  if(q.get("nom"))$("nom").value=q.get("nom").slice(0,80);
   document.title="Reserva en "+T.nombre;
   $("brandName").textContent=prop==="depa"?"KAURI · DEPARTAMENTO":"CASA KAURI";$("brand").href=INFO.pag;
   $("back").href=$("edFechas").href=INFO.pag+"#disponibilidad";
   $("sNom").textContent=T.nombre;$("sLugar").textContent=INFO.lugar;$("sImg").src=INFO.img;$("sMax").textContent=T.extraPersona?"("+T.incluidos+" incluidas · extra $"+T.extraPersona+" por noche)":"(hasta "+T.max+")";if(T.mascota)$("sMasc").textContent="($"+T.mascota+" c/u)";else $("sM").closest(".row").hidden=true;
   $("rules").innerHTML=INFO.reglas.map(function(r){return "<li>"+r+"</li>";}).join("");
-  $("sPol").textContent="Cancelación sin costo hasta 31 días antes de tu llegada: el anticipo se reembolsa completo. Precio directo, sin comisiones de plataforma.";
+  $("sPol").textContent="Cancelación sin costo hasta 31 días antes de tu llegada: el anticipo se reembolsa completo. Precio directo, sin comisiones de plataforma. El cobro sale a nombre de Fernando Dalí Pérez Ibarra, por Mercado Pago.";
   function bad(msg){$("bad").hidden=false;$("bad").innerHTML=msg+' <a href="'+INFO.pag+'#disponibilidad">Elegir otras fechas →</a>';$("flow").hidden=true;}
   /* regreso desde Mercado Pago: ?pago=aprobado|pendiente|rechazado&folio=... */
   var est=q.get("pago");
@@ -189,7 +191,7 @@
   if(A<today){bad("<b>Esas fechas ya pasaron.</b>");return;}
   var P,BUSY=null;
   function paint(){
-    P=kauriPrecio(prop,A,B,Mm,{busy:BUSY,cupon:CUP},G);
+    P=kauriPrecio(prop,A,B,Mm,{busy:BUSY,cupon:CUP,pct:PCT},G);
     $("cup").value=CUP;$("cupMsg").className=P.cupon?"ok":P.cuponInvalido?"no":"";$("cupMsg").textContent=P.cupon?"✓ aplicado"+(P.cuponVence?" · válido para apartar hasta el "+fmt(pd(P.cuponVence)):""):P.cuponVencido?"este cupón venció el "+fmt(pd(P.cuponVence)):P.cuponTemporada?"no aplica en puentes ni fiestas":P.cuponInvalido?"no válido para estas fechas"+(T.cupones&&T.cupones[CUP]&&T.cupones[CUP].tipo==="nocheGratis"?" (desde 3 noches)":""):"";
     $("sFechas").textContent=fmt(A)+" al "+fmt(B,true)+" · "+P.noches+" noches";$("sG").textContent=G;$("sM").textContent=Mm;
     $("lines").innerHTML=(P.especial&&P.ancla?'<div class="esp"><i class="ph ph-tag" aria-hidden="true"></i> <b>Precio especial aplicado.</b> Ahorras '+kauriMoneda(P.ahorro)+' frente al precio base de '+kauriMoneda(P.ancla)+' la noche.</div>':"")+
@@ -222,7 +224,7 @@
     if(!$("ok").checked){$("fOk").style.color="var(--err)";ok=0;}else $("fOk").style.color="";
     if(!ok){var f=document.querySelector(".f.bad input")||$("ok");f.focus();return;}
     var folio=T.prefijo+"-"+k(A).slice(2).replace(/-/g,"")+"-"+nom.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g,"").slice(0,3).toUpperCase();
-    var datos={folio:folio,prop:prop,llegada:k(A),salida:k(B),personas:G,mascotas:Mm,nombre:nom,whatsapp:tel,correo:mail,comentarios:$("com").value.trim(),cupon:P.cupon,total:P.total,anticipo:P.anticipo};
+    var datos={folio:folio,prop:prop,llegada:k(A),salida:k(B),personas:G,mascotas:Mm,nombre:nom,whatsapp:tel,correo:mail,comentarios:$("com").value.trim(),cupon:P.cupon,pct:PCT,total:P.total,anticipo:P.anticipo};
     if(KAURI_TARIFAS.pagoURL){   /* cobro real: el servidor recalcula el precio, revisa Airbnb y crea el pago */
       $("go").disabled=true;$("goTxt").textContent="Preparando tu pago…";
       fetch(KAURI_TARIFAS.pagoURL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(datos)}).then(function(r){return r.json();})
@@ -230,7 +232,7 @@
       return;
     }
     var msg="Solicitud de reserva "+folio+"\n"+T.nombre+": del "+fmt(A)+" al "+fmt(B,true)+" ("+P.noches+" noches)\n"+G+(G===1?" persona":" personas")+(P.personasExtra?" ("+P.personasExtra+" extra: "+kauriMoneda(P.cargoExtra)+")":"")+(T.mascota?" · "+Mm+(Mm===1?" mascota":" mascotas"):"")+
-      (P.especial&&P.ancla?"\nPrecio especial aplicado (base "+kauriMoneda(P.ancla)+" la noche): "+P.lineas.map(function(l){return l.noches+" × "+kauriMoneda(l.precio);}).join(" + "):"")+(P.cupon?"\nCupón: "+P.cupon:"")+"\nTotal: "+kauriMoneda(P.total)+" (incluye limpieza "+kauriMoneda(P.limpieza)+")\nAnticipo 50 %: "+kauriMoneda(P.anticipo)+"\n\nNombre: "+nom+"\nWhatsApp: "+tel+"\nCorreo: "+mail+(datos.comentarios?"\nComentarios: "+datos.comentarios:"")+"\n\n¿Me mandas el link para pagar el anticipo?";
+      (P.especial&&P.ancla?"\nPrecio especial aplicado (base "+kauriMoneda(P.ancla)+" la noche): "+P.lineas.map(function(l){return l.noches+" × "+kauriMoneda(l.precio);}).join(" + "):"")+(P.cupon?"\nCupón: "+P.cupon:"")+"\nTotal: "+kauriMoneda(P.total)+" (incluye limpieza "+kauriMoneda(P.limpieza)+")\nAnticipo "+(PCT||50)+" %: "+kauriMoneda(P.anticipo)+"\n\nNombre: "+nom+"\nWhatsApp: "+tel+"\nCorreo: "+mail+(datos.comentarios?"\nComentarios: "+datos.comentarios:"")+"\n\n¿Me mandas el link para pagar el anticipo?";
     var url="https://wa.me/"+INFO.wa+"?text="+encodeURIComponent(msg);
     $("flow").hidden=true;$("ok-screen").hidden=false;$("dFolio").textContent="FOLIO "+folio;
     $("dTxt").textContent=T.nombre+" · del "+fmt(A)+" al "+fmt(B,true)+" · anticipo "+kauriMoneda(P.anticipo);$("dWa").href=url;

@@ -143,6 +143,8 @@ window.kauriPrecio = function (prop, llegada, salida, mascotas, ctx, personas) {
   var extra = Math.max(0, (personas | 0) - (T.incluidos || T.max)), cargoExtra = extra * (T.extraPersona || 0) * noches;   // por persona, por noche
   var total = subtotal + T.limpieza + cargoM + cargoExtra;
   var anticipo = Math.round(total * T.anticipo / 50) * 50;          // redondeado a múltiplos de $50
+  // 27 dic 2026 (Dalí): anticipo de 30 % (a centenas, igual que cotizacion-liga.js) si la liga trae pct=30; cualquier otro valor se ignora.
+  if (ctx && +ctx.pct === 30) anticipo = Math.round(total * 0.3 / 100) * 100;
   return { noches: noches, lineas: orden.map(function (g) { return grupos[g]; }), subtotal: subtotal, limpieza: T.limpieza,
            mascotas: m, cargoMascotas: cargoM, personasExtra: extra, cargoExtra: cargoExtra, total: total, anticipo: anticipo, saldo: total - anticipo, tarifa: T,
            ancla: T.ancla || null, especial: especial, ahorro: ahorro, cupon: usoCupon ? codigo : "", cuponInvalido: !!codigo && !usoCupon, cuponVencido: cupVencido, cuponVence: cupVence, cuponTemporada: cupTemporada };

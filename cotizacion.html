@@ -216,6 +216,7 @@
 
 <div class="doc" id="doc"></div>
 
+<script src="kauri-precios.js?v=16"></script>
 <script>
 /* Datos fijos de cada alojamiento. Son DOS propiedades distintas, en dos pueblos
    distintos: nunca firmar el departamento como "Casa Kauri". */
@@ -377,6 +378,7 @@ function normalizar(r){
     datosPago: r.pg === undefined ? PAGO_DEFAULT : r.pg,
     incluye: r.in || '', politica: r.po || '', notas: r.no || '',
     tel: r.tl || p.tel, horaIn: r.hi || p.horaIn, horaOut: r.ho || p.horaOut,
+    cupon: r.cu || '',
     mp: /^[\w-]{10,80}$/.test(r.mp || '') ? r.mp : ''   // pref_id de Mercado Pago: el botón cobra ese anticipo
   };
 }
@@ -393,6 +395,22 @@ function vacio(){
       <a class="gh" href="index.html">Ir al inicio</a>
     </div>
   </div>`;
+}
+
+/* 27 dic 2026 (Dalí): el folio ya cobra. Si el motor de precios da el mismo total y el anticipo es de 30 o 50 %,
+   sale el botón a apartar.html (el servidor vuelve a revisar precio y fechas). Sirve también en folios ya enviados. */
+function ligaPago(d){
+  if(typeof kauriPrecio !== 'function' || !d.checkin || !d.checkout || d.items.some(i => /mascota/i.test(i[0]))) return '';
+  const prop = d.prop === 'depto' ? 'depa' : 'casa', T = KAURI_TARIFAS[prop], g = +((String(d.huespedes).match(/\d+/) || [])[0] || T.incluidos);
+  if(g > T.max || d.checkin <= new Date(Date.now() - 216e5).toISOString().slice(0,10)) return '';
+  const f = s => new Date(s + 'T12:00:00');
+  for(const pct of [50,30]){
+    const P = kauriPrecio(prop, f(d.checkin), f(d.checkout), 0, {busy:null, cupon:d.cupon, pct:pct}, g);
+    if(P.total === d.total && P.anticipo === d.anticipo)
+      return 'apartar.html?p=' + prop + '&in=' + d.checkin + '&out=' + d.checkout + '&g=' + g + (pct === 30 ? '&pct=30' : '')
+        + (d.cupon ? '&cupon=' + encodeURIComponent(d.cupon) : '');
+  }
+  return '';
 }
 
 function cotizacion(d){
@@ -460,6 +478,7 @@ function cotizacion(d){
        </div>`
     : (d.datosPago ? `<div class="apartar"><div class="amt">Cómo apartar tu fecha</div><div>${esc(d.datosPago)}</div></div>` : '');
 
+  const pago = ligaPago(d), airbnb = d.prop === 'depto' ? ['1283495962257484053','4.78 de calificación'] : ['36241619','más de 150 reseñas'];
   const bloqueNotas = d.notas
     ? `<div class="note"><strong>Nota sobre esta cotización:</strong><br />${esc(d.notas).replace(/\n/g,'<br />')}</div>`
     : '';
@@ -523,9 +542,12 @@ function cotizacion(d){
 
       <h3>Si algo cambia</h3><p>${esc(d.politica || POLITICA).replace(/\n/g,'<br />')}</p>
 
+      <h3>¿Quién te cobra?</h3><p>Los dueños, sin intermediarios. Es ${d.prop === 'depto' ? 'el mismo departamento' : 'la misma casa'} de <a href="https://www.airbnb.mx/rooms/${airbnb[0]}" target="_blank" rel="noopener">nuestro Airbnb, con ${airbnb[1]}</a>. ${pago ? 'El pago en línea va por Mercado Pago, a nombre de Fernando Dalí Pérez Ibarra: tarjeta, OXXO o transferencia. ' : ''}Solo atendemos en el 56 2854 4253; si quieres, te enseñamos el lugar por videollamada.</p>
+
       <div class="cta">
         ${d.mp && !esVencida && anticipo ? `<a class="mp" href="https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=${d.mp}" target="_blank" rel="noopener">Pagar anticipo de ${mx(anticipo)} con Mercado Pago</a>` : ""}
-        <a class="wa" href="https://wa.me/${wa}?text=${msgWA}" target="_blank" rel="noopener">${esVencida ? 'Pedir cotización nueva' : 'Quiero apartar mi fecha'}</a>
+        ${pago && !d.mp && !esVencida ? `<a class="mp" href="${esc(pago)}">Apartar en línea con ${mx(anticipo)}</a>` : ""}
+        <a class="wa" href="https://wa.me/${wa}?text=${msgWA}" target="_blank" rel="noopener">${esVencida ? 'Pedir cotización nueva' : (pago ? 'Prefiero apartar por WhatsApp' : 'Quiero apartar mi fecha')}</a>
         <a class="gh" href="#" onclick="window.print();return false;">Descargar en PDF</a>
       </div>
       <a class="volver" href="${p.sitio}">← Conocer ${esc(p.sitioNombre)}</a>
