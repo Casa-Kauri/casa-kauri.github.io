@@ -37,7 +37,9 @@ window.KAURI_TARIFAS = {
       CONDALI: { tipo: "tope", noche: 3750, semana: 3500, motivo: "reserva directa" },   // solo lo da Dalí en el chat: $3,750 vie–sáb y $3,500 dom–jue (24 nov 2026)
       /* tipo "pct": baja ese porcentaje de cualquier noche en [desde, hasta), también en puentes y Semana Santa; la limpieza no cambia.
          Regalo de Dalí a la familia de Osvaldo, a quien un tercero intentó estafar con nuestro alojamiento (27 dic 2026). */
-      OSVALDO10: { tipo: "pct", pct: 10, desde: "2027-01-01", hasta: "2028-01-01", vence: "2027-12-31" }
+      OSVALDO10: { tipo: "pct", pct: 10, desde: "2027-01-01", hasta: "2028-01-01", vence: "2027-12-31" },
+      /* 27 dic 2026: mismo 10 % para otras personas a las que el estafador les ofreció el depa */
+      KAURI10: { tipo: "pct", pct: 10, desde: "2027-01-01", hasta: "2028-01-01", vence: "2027-12-31" }
     },
     temporadas: [
       { desde: "2026-11-13", hasta: "2026-11-16", noche: 4200, nombre: "Puente de la Revolución" },
@@ -62,7 +64,8 @@ window.KAURI_TARIFAS = {
       /* mismo código que en la casa (26 oct 2026): el fin de semana baja de $1,800 a $1,700; entre semana se queda en $1,500
          porque el tope nunca sube. Promedio real del depa ~$1,500, ideal $1,600 o más: $1,700 sigue arriba del ideal. */
       DIRECTO: { tipo: "tope", noche: 1700, motivo: "reserva directa" },
-      OSVALDO10: { tipo: "pct", pct: 10, desde: "2027-01-01", hasta: "2028-01-01", vence: "2027-12-31" }   // mismo regalo que en la casa
+      OSVALDO10: { tipo: "pct", pct: 10, desde: "2027-01-01", hasta: "2028-01-01", vence: "2027-12-31" },
+      KAURI10: { tipo: "pct", pct: 10, desde: "2027-01-01", hasta: "2028-01-01", vence: "2027-12-31" }   // mismo regalo que en la casa
     },
     temporadas: [
       { desde: "2026-11-13", hasta: "2026-11-16", noche: 2200, nombre: "Puente de la Revolución" },
