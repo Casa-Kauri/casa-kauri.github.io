@@ -33,7 +33,7 @@
   function short(d){return d.getDate()+" "+MESC[d.getMonth()];}
   function pd(s){var p=s.split("-");return new Date(+p[0],p[1]-1,+p[2]);}
   function people(){return S.guests+(S.guests===1?T(" persona"," guest"):T(" personas"," guests"));}
-  function resURL(){return "apartar.html?p="+prop+"&in="+k(S.a)+"&out="+k(S.b)+"&g="+S.guests+(CUP?"&cupon="+encodeURIComponent(CUP):"");}
+  function resURL(){return "apartar.html?p="+prop+"&in="+k(S.a)+"&out="+k(S.b)+"&g="+S.guests+"&pct=30"+(CUP?"&cupon="+encodeURIComponent(CUP):"");}
   function precio(){return (window.kauriPrecio&&S.a&&S.b)?window.kauriPrecio(prop,S.a,S.b,0,{busy:synced?busy:null,cupon:CUP},S.guests):null;}
   function precioHTML(P){if(!P)return "";return ' · Total <b>'+kauriMoneda(P.total)+'</b>'+(P.especial&&P.ancla?' <span class="qb-esp">'+T("Precio especial","Special price")+'</span>':'');}
   function waURL(){

@@ -407,7 +407,7 @@ function ligaPago(d){
   for(const pct of [50,30]){
     const P = kauriPrecio(prop, f(d.checkin), f(d.checkout), 0, {busy:null, cupon:d.cupon, pct:pct}, g);
     if(P.total === d.total && P.anticipo === d.anticipo)
-      return 'apartar.html?p=' + prop + '&in=' + d.checkin + '&out=' + d.checkout + '&g=' + g + (pct === 30 ? '&pct=30' : '')
+      return 'apartar.html?p=' + prop + '&in=' + d.checkin + '&out=' + d.checkout + '&g=' + g + '&pct=' + pct
         + (d.cupon ? '&cupon=' + encodeURIComponent(d.cupon) : '');
   }
   return '';

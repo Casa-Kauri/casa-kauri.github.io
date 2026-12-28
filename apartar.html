@@ -87,7 +87,7 @@
   <div id="bad" class="alert" hidden></div>
   <section id="flow">
     <h1>Confirma tu reserva</h1>
-    <p class="lead">Tres pasos y tus fechas quedan apartadas con el <span class="pct">50</span> % de anticipo. El resto se paga antes de llegar.</p>
+    <p class="lead">Tres pasos y tus fechas quedan apartadas con el <span class="pct">30</span> % de anticipo. El resto se paga a más tardar el día que llegas.</p>
     <div class="grid">
       <div>
         <div class="step">
@@ -110,7 +110,7 @@
         </form>
         <div class="step pay">
           <h2><span class="n">3</span>Aparta con tu anticipo</h2>
-          <span>Anticipo del <span class="pct">50</span> % para apartar</span>
+          <span>Anticipo del <span class="pct">30</span> % para apartar</span>
           <b class="big" id="pAnt"></b>
           <span id="pSaldo"></span>
           <button type="button" class="btn" id="go"><i class="ph ph-lock-simple" aria-hidden="true"></i><span id="goTxt">Enviar solicitud de reserva</span></button>
@@ -125,7 +125,7 @@
             <p class="pl" id="sLugar"></p>
             <div id="lines"></div>
             <div class="ln t"><span>Total</span><span id="sTot"></span></div>
-            <div class="ln a"><span>Anticipo hoy (<span class="pct">50</span> %)</span><span id="sAnt"></span></div>
+            <div class="ln a"><span>Anticipo hoy (<span class="pct">30</span> %)</span><span id="sAnt"></span></div>
             <div class="ln"><span>Saldo antes de llegar</span><span id="sSal"></span></div>
             <p class="pol" id="sPol"></p>
           </div>
@@ -160,8 +160,8 @@
   function pd(s){var p=(s||"").split("-");if(p.length!==3)return null;var d=new Date(+p[0],p[1]-1,+p[2]);return isNaN(d)?null:d;}
   function fmt(d,yr){return d.getDate()+" de "+MES[d.getMonth()]+(yr?" de "+d.getFullYear():"");}
   function k(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
-  var A=pd(q.get("in")),B=pd(q.get("out")),G=Math.min(T.max,Math.max(1,+q.get("g")||2)),Mm=0,CUP=(q.get("cupon")||"").trim().toUpperCase(),PCT=q.get("pct")==="30"?30:0;
-  if(PCT)document.querySelectorAll(".pct").forEach(function(e){e.textContent=PCT;});
+  var A=pd(q.get("in")),B=pd(q.get("out")),G=Math.min(T.max,Math.max(1,+q.get("g")||2)),Mm=0,CUP=(q.get("cupon")||"").trim().toUpperCase(),PCT=q.get("pct")==="50"?0:30; /* 28 dic 2026 (Dalí: «anticipos más chiquitos»): 30 % para todos; 50 solo si la liga lo dice (folios viejos) */
+  if(!PCT)document.querySelectorAll(".pct").forEach(function(e){e.textContent=50;});
   if(q.get("nom"))$("nom").value=q.get("nom").slice(0,80);
   document.title="Reserva en "+T.nombre;
   $("brandName").textContent=prop==="depa"?"KAURI · DEPARTAMENTO":"CASA KAURI";$("brand").href=INFO.pag;
