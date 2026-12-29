@@ -466,6 +466,7 @@ function lineasIncluye(d){
   const base = d.incluye.split('\n').map(s => s.trim()).filter(Boolean);
   base.push(d.mascotas > 0
     ? 'Tus ' + (d.mascotas == 1 ? 'mascota' : d.mascotas + ' mascotas') + ', ya cubierta' + (d.mascotas == 1 ? '' : 's') + ' en el total de arriba'
+    : d.prop === 'depto' ? 'El departamento no admite mascotas'  // Dalí, 29 dic 2026: antes decía «bienvenidas» en los dos
     : 'Mascotas bienvenidas (aplica un cargo adicional)');
   return base;
 }

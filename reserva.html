@@ -597,6 +597,7 @@ function comprobante(d){
 
   const lineaMascotas = d.mascotas > 0
     ? (d.mascotas == 1 ? 'Tu mascota, ya cubierta' : 'Tus ' + d.mascotas + ' mascotas, ya cubiertas') + ' en el total de arriba'
+    : d.prop === 'depto' ? 'El departamento no admite mascotas'  // Dalí, 29 dic 2026: antes decía «bienvenidas» en los dos
     : 'Mascotas bienvenidas (aplica un cargo adicional)';
 
   // Los enlaces viejos traían la lista de la casa fija en esta página; los nuevos
