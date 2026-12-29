@@ -67,12 +67,12 @@
 (function(){
   var $=function(i){return document.getElementById(i)},c=(new URLSearchParams(location.search).get("c")||"").toUpperCase();
   /* solo códigos que el servidor de cobros ya reconoce: DIRECTO = ya se hospedó; CONDALI = preguntó (solo casa) */
-  var diez=c==="OSVALDO10";   /* 10 % en 2027, casa y depa (27 dic 2026) */
+  var osv=c==="OSVALDO10",diez=osv||c==="KAURI10";   /* 10 % en 2027, casa y depa (27 dic 2026); KAURI10: huéspedes y contactos de Facebook (28 dic, Dalí) */
   if(c!=="DIRECTO"&&!diez)c="CONDALI";
   var vuelve=c==="DIRECTO",T=KAURI_TARIFAS,vence=diez?"2027-12-31":"2027-01-31",p=vence.split("-"),fin=new Date(+p[0],p[1]-1,+p[2],23,59,59),vivo=new Date()<=fin;
   var M=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-  $("t").textContent=diez?"Su 10 % para todo 2027":vuelve?"Qué gusto volver a recibirte":"Tu cupón para venir en 2027";
-  $("s").textContent=diez?"Sentimos mucho la mala experiencia que les hicieron pasar. Con este cupón tienen 10 % menos en cada noche, en la casa y en el departamento, en cualquier fecha libre de 2027.":vuelve?"Ya nos conoces, así que esta es tu tarifa de huésped que regresa.":"Un día nos preguntaste por Kauri. Esta es tu tarifa por reservar directo con nosotros.";
+  $("t").textContent=osv?"Su 10 % para todo 2027":diez?"Tu 10 % para todo 2027":vuelve?"Qué gusto volver a recibirte":"Tu cupón para venir en 2027";
+  $("s").textContent=diez&&!osv?"Gracias por la confianza. Con este cupón tienes 10 % menos en cada noche, en la casa y en el departamento, en cualquier fecha libre de 2027.":diez?"Sentimos mucho la mala experiencia que les hicieron pasar. Con este cupón tienen 10 % menos en cada noche, en la casa y en el departamento, en cualquier fecha libre de 2027.":vuelve?"Ya nos conoces, así que esta es tu tarifa de huésped que regresa.":"Un día nos preguntaste por Kauri. Esta es tu tarifa por reservar directo con nosotros.";
   $("c").textContent=c;
   $("v").textContent=vivo?"Aparta a más tardar el "+(+p[2])+" de "+M[p[1]-1]+" de "+p[0]+", para "+(diez?"estancias de 2027.":"venir en 2027."):"Este cupón venció el "+(+p[2])+" de "+M[p[1]-1]+" de "+p[0]+". Escríbenos y vemos qué hay disponible.";
   /* precio de muestra con el mismo motor de la página: viernes a domingo de un fin de semana sin temporada (16–18 abr 2027) */
@@ -82,7 +82,7 @@
     h+='<div class="op"><h2>'+x[1]+"</h2><div>"+x[2]+'</div><div class="pr">Fin de semana, 2 noches: '+(q.total<n.total?"<s>"+kauriMoneda(n.total)+"</s> ":"")+"<b>"+kauriMoneda(q.total)+'</b> en total, ya con limpieza</div><a class="b" href="'+x[3]+(vivo&&ap?"?cupon="+c:"")+'#disponibilidad">Ver fechas libres'+(vivo&&ap?" con mi cupón":"")+"</a></div>";
   });
   $("ops").innerHTML=h;$("soloCasa").hidden=vuelve||diez;
-  if(diez){$("noAplica").textContent="Aplica también en puentes, Semana Santa y vacaciones. La limpieza va aparte y no cambia.";$("una").textContent="Pueden usarlo las veces que quieran en 2027. No se suma a otras promociones.";}
+  if(diez){$("noAplica").textContent="Aplica también en puentes, Semana Santa y vacaciones. La limpieza va aparte y no cambia.";$("una").textContent=(osv?"Pueden":"Puedes")+(osv?" usarlo las veces que quieran":" usarlo las veces que quieras")+" en 2027. No se suma a otras promociones.";}
   $("wa").href="https://wa.me/525628544253?text="+encodeURIComponent("Hola, tengo el cupón "+c+" y quiero ver fechas para 2027.");
   $("cp").onclick=function(){var s=this;navigator.clipboard.writeText(c).then(function(){s.textContent="Copiado"},function(){s.textContent=c});};
 })();
