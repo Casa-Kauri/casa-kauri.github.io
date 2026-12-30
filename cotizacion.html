@@ -298,14 +298,15 @@ function vencida(iso){
    el fragmento nunca se manda al servidor, así que los datos del cliente
    no quedan en los registros del hosting ni en referrers. */
 function leerDatos(){
-  const raw = location.hash.slice(1) || (location.search.match(/[?&]q=([^&]+)/) || [])[1];
+  /* ?q=…#Nombre: el nombre va en el # porque esa parte no llega al servidor; si el celular lo corta, la cotización abre igual */
+  const q3 = (location.search.match(/[?&]q=([^&]+)/) || [])[1], raw = q3 || location.hash.slice(1);
   if(!raw) return null;
   /* Formato 3 (30 dic 2026): enlace de un renglón, porque WhatsApp en el celular cortaba el largo.
      ?q=3-c|d-LLEGADA-SALIDA-adultos-menores-tarifa-base-limpieza-anticipo-vigencia-INICIALES (sin nombre: el ? sí llega al servidor; fechas AAMMDD; base 0 = sin precio especial) */
   const m3 = raw.match(/^3-([cd])-(\d{6})-(\d{6})-(\d+)-(\d+)-(\d+)-(\d+)-(\d+)-(\d+)-(\d{6})-([A-Z]+)(?:-([^-]+))?/);
   if(m3){
     const F = s => '20' + s.slice(0,2) + '-' + s.slice(2,4) + '-' + s.slice(4,6), ad = +m3[4], me = +m3[5];
-    let nb = m3[12] || ''; try{ nb = decodeURIComponent(nb); }catch(e){}
+    let nb = m3[12] || (q3 ? location.hash.slice(1).replace(/[_+]/g, ' ').slice(0, 40) : ''); try{ nb = decodeURIComponent(nb); }catch(e){}
     const r = {_:2, p:m3[1], nb:nb, f:'COT-' + (m3[1] === 'd' ? 'DK' : 'CK') + '-' + m3[2] + '-' + m3[11], i:F(m3[2]), o:F(m3[3]),
       h: me ? ad + ' adultos y ' + me + (me === 1 ? ' menor' : ' menores') + ' de cortesía · ' + (ad + me) : String(ad),
       v:F(m3[10]), t:+m3[6], li:+m3[8], an:+m3[9], fs:F(m3[2])};
@@ -463,6 +464,14 @@ function cotizacion(d){
     + `<tr class="tot"><td>Total de la estancia</td><td>${mx(total)}</td></tr>`
     + (deposito ? `<tr class="dep"><td>Depósito de garantía (reembolsable)</td><td>${mx(deposito)}</td></tr>` : '');
 
+  const bloqueRecibes = anticipo && !esVencida ? `
+    <h3>Al confirmar tu anticipo te llega</h3>
+    <ul class="incl">
+      <li>Tu confirmación${d.nombre && d.nombre !== 'Estimado huésped' ? ' a nombre de ' + esc(d.nombre) : ' a tu nombre'}, con folio, fechas y saldo</li>
+      <li>La dirección exacta con su ubicación en Google Maps</li>
+      <li>Antes de tu llegada, la guía de bienvenida: cómo llegar, accesos y recomendaciones de la zona</li>
+    </ul>` : '';
+
   const bloqueEspecial = esp ? `
     <div class="especial">
       <div class="k">Precio especial</div>
@@ -565,6 +574,7 @@ function cotizacion(d){
       ${bloqueEspecial}
       ${bloqueTransferir}
       ${bloqueApartar}
+      ${bloqueRecibes}
       ${bloqueNotas}
 
       ${bloqueIncluye}
