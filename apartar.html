@@ -168,7 +168,7 @@
   $("back").href=$("edFechas").href=INFO.pag+"#disponibilidad";
   $("sNom").textContent=T.nombre;$("sLugar").textContent=INFO.lugar;$("sImg").src=INFO.img;$("sMax").textContent=T.extraPersona?"("+T.incluidos+" incluidas · extra $"+T.extraPersona+" por noche)":"(hasta "+T.max+")";if(T.mascota)$("sMasc").textContent="($"+T.mascota+" c/u)";else $("sM").closest(".row").hidden=true;
   $("rules").innerHTML=INFO.reglas.map(function(r){return "<li>"+r+"</li>";}).join("");
-  $("sPol").textContent="Cancelación sin costo hasta 31 días antes de tu llegada: el anticipo se reembolsa completo. Precio directo, sin comisiones de plataforma. El cobro sale a nombre de Fernando Dalí Pérez Ibarra, por Mercado Pago.";
+  $("sPol").textContent="Cancelación sin costo hasta 31 días antes de tu llegada: el anticipo se reembolsa completo. Precio directo, sin comisiones de plataforma. El cobro sale por Mercado Pago.";
   function bad(msg){$("bad").hidden=false;$("bad").innerHTML=msg+' <a href="'+INFO.pag+'#disponibilidad">Elegir otras fechas →</a>';$("flow").hidden=true;}
   /* regreso desde Mercado Pago: ?pago=aprobado|pendiente|rechazado&folio=... */
   var est=q.get("pago");

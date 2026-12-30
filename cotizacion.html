@@ -542,7 +542,7 @@ function cotizacion(d){
 
       <h3>Si algo cambia</h3><p>${esc(d.politica || POLITICA).replace(/\n/g,'<br />')}</p>
 
-      <h3>¿Quién te cobra?</h3><p>Los dueños, sin intermediarios. Es ${d.prop === 'depto' ? 'el mismo departamento' : 'la misma casa'} de <a href="https://www.airbnb.mx/rooms/${airbnb[0]}" target="_blank" rel="noopener">nuestro Airbnb, con ${airbnb[1]}</a>. ${pago ? 'El pago en línea va por Mercado Pago, a nombre de Fernando Dalí Pérez Ibarra: tarjeta, OXXO o transferencia. ' : ''}Solo atendemos en el 56 2854 4253; si quieres, te enseñamos el lugar por videollamada.</p>
+      <h3>¿Quién te cobra?</h3><p>Los dueños, sin intermediarios. Es ${d.prop === 'depto' ? 'el mismo departamento' : 'la misma casa'} de <a href="https://www.airbnb.mx/rooms/${airbnb[0]}" target="_blank" rel="noopener">nuestro Airbnb, con ${airbnb[1]}</a>. ${pago ? 'El pago en línea va por Mercado Pago: tarjeta, OXXO o transferencia. ' : ''}Solo atendemos en el 56 2854 4253; si quieres, te enseñamos el lugar por videollamada.</p>
 
       <div class="cta">
         ${d.mp && !esVencida && anticipo ? `<a class="mp" href="https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=${d.mp}" target="_blank" rel="noopener">Pagar anticipo de ${mx(anticipo)} con Mercado Pago</a>` : ""}
