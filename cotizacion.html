@@ -157,6 +157,11 @@
   @media (max-width:440px){ .cta{grid-template-columns:1fr;} }
   .cta a.mp{grid-column:1 / -1; background:#009EE3; color:#fff;}
   .cta a.mp:hover{background:#0087c2;}
+  /* 30 dic 2026, Dalí: pago en línea en grande y transferencia abierta, como prefieran */
+  .cta a.mp.grande{padding:22px 18px; font-size:19px; line-height:1.25; letter-spacing:.02em; text-transform:none; border-radius:10px; box-shadow:0 8px 20px rgba(0,120,180,.25);}
+  .cta a.mp.grande small{display:block; margin-top:7px; font-size:14px; font-weight:400; letter-spacing:0;}
+  .cta .comopagar{grid-column:1 / -1; text-align:center; font:700 20px/1.3 'Source Sans 3'; color:var(--primary-color);}
+  .cta a.wa.tr{padding:18px; font-size:16px; line-height:1.25; letter-spacing:.02em; text-transform:none; border-radius:10px;}
   .cta .wa{background:#25D366; color:#fff;}
   .cta .wa:hover{background:#1da851;}
   .cta .gh{background:#fff; color:var(--primary-color); border:1px solid var(--primary-color); cursor:pointer;}
@@ -287,8 +292,20 @@ function vencida(iso){
    el fragmento nunca se manda al servidor, así que los datos del cliente
    no quedan en los registros del hosting ni en referrers. */
 function leerDatos(){
-  const raw = location.hash.slice(1);
+  const raw = location.hash.slice(1) || (location.search.match(/[?&]q=([^&]+)/) || [])[1];
   if(!raw) return null;
+  /* Formato 3 (30 dic 2026): enlace de un renglón, porque WhatsApp en el celular cortaba el largo.
+     ?q=3-c|d-LLEGADA-SALIDA-adultos-menores-tarifa-base-limpieza-anticipo-vigencia-INICIALES (sin nombre: el ? sí llega al servidor; fechas AAMMDD; base 0 = sin precio especial) */
+  const m3 = raw.match(/^3-([cd])-(\d{6})-(\d{6})-(\d+)-(\d+)-(\d+)-(\d+)-(\d+)-(\d+)-(\d{6})-([A-Z]+)(?:-([^-]+))?/);
+  if(m3){
+    const F = s => '20' + s.slice(0,2) + '-' + s.slice(2,4) + '-' + s.slice(4,6), ad = +m3[4], me = +m3[5];
+    let nb = m3[12] || ''; try{ nb = decodeURIComponent(nb); }catch(e){}
+    const r = {_:2, p:m3[1], nb:nb, f:'COT-' + (m3[1] === 'd' ? 'DK' : 'CK') + '-' + m3[2] + '-' + m3[11], i:F(m3[2]), o:F(m3[3]),
+      h: me ? ad + ' adultos y ' + me + (me === 1 ? ' menor' : ' menores') + ' de cortesía · ' + (ad + me) : String(ad),
+      v:F(m3[10]), t:+m3[6], li:+m3[8], an:+m3[9], fs:F(m3[2])};
+    if(+m3[7] > r.t){ r.tb = +m3[7]; r.em = nochesEntre(r.i, r.o) >= 7 ? 'por semana completa' + (me ? ' y ' + me + (me === 1 ? ' menor' : ' menores') + ' de cortesía' : '') : ''; }
+    return r;
+  }
   /* Lo que llega copiado a mano trae basura alrededor: espacios, saltos de
      línea que metió el correo, un punto o paréntesis que el detector de enlaces
      pegó al final. Se limpia todo lo que no es base64url antes de decodificar. */
@@ -468,13 +485,17 @@ function cotizacion(d){
            </div>`)
     : '';
 
+  const enLinea = !esVencida && (ligaPago(d) || d.mp);
+  const comoPagar = enLinea && d.datosPago === PAGO_DEFAULT
+    ? 'Paga como prefieras: en línea con tarjeta u OXXO, o por transferencia. En cuanto entre el anticipo bloqueamos las fechas y te mandamos tu confirmación con el folio.'
+    : d.datosPago;
   const bloqueApartar = anticipo
     ? `<div class="apartar">
          <div class="amt">Para apartar: ${mx(anticipo)}</div>
          <div>${saldo > 0
               ? 'El saldo de <strong>' + mx(saldo) + '</strong>'
                 + (d.fechaSaldo ? ' se cubre a más tardar el <strong>' + fechaCorta(d.fechaSaldo) + '</strong>. ' : ' se cubre antes de tu llegada. ')
-              : ''}${esc(d.datosPago)}</div>
+              : ''}${esc(comoPagar)}</div>
        </div>`
     : (d.datosPago ? `<div class="apartar"><div class="amt">Cómo apartar tu fecha</div><div>${esc(d.datosPago)}</div></div>` : '');
 
@@ -490,7 +511,7 @@ function cotizacion(d){
     : '';
 
   const msgWA = encodeURIComponent(
-    'Hola, soy ' + (d.nombre || '') + '. Quiero apartar la cotización ' + (d.folio || '') +
+    'Hola, soy ' + (d.nombre || '') + '. Quiero apartar' + (enLinea ? ' por transferencia' : '') + ' la cotización ' + (d.folio || '') +
     ' (' + fechaCorta(d.checkin) + ' al ' + fechaCorta(d.checkout) + ').'
   );
 
@@ -545,9 +566,10 @@ function cotizacion(d){
       <h3>¿Quién te cobra?</h3><p>Los dueños, sin intermediarios. Es ${d.prop === 'depto' ? 'el mismo departamento' : 'la misma casa'} de <a href="https://www.airbnb.mx/rooms/${airbnb[0]}" target="_blank" rel="noopener">nuestro Airbnb, con ${airbnb[1]}</a>. ${pago ? 'El pago en línea va por Mercado Pago: tarjeta, OXXO o transferencia. ' : ''}Solo atendemos en el 56 2854 4253; si quieres, te enseñamos el lugar por videollamada.</p>
 
       <div class="cta">
-        ${d.mp && !esVencida && anticipo ? `<a class="mp" href="https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=${d.mp}" target="_blank" rel="noopener">Pagar anticipo de ${mx(anticipo)} con Mercado Pago</a>` : ""}
-        ${pago && !d.mp && !esVencida ? `<a class="mp" href="${esc(pago)}">Apartar en línea con ${mx(anticipo)}</a>` : ""}
-        <a class="wa" href="https://wa.me/${wa}?text=${msgWA}" target="_blank" rel="noopener">${esVencida ? 'Pedir cotización nueva' : (pago ? 'Prefiero apartar por WhatsApp' : 'Quiero apartar mi fecha')}</a>
+        ${enLinea ? '<div class="comopagar">Aparta como prefieras</div>' : ''}
+        ${d.mp && !esVencida && anticipo ? `<a class="mp grande" href="https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=${d.mp}" target="_blank" rel="noopener">Pagar en línea ${mx(anticipo)}<small>Tarjeta u OXXO, seguro con Mercado Pago</small></a>` : ""}
+        ${pago && !d.mp && !esVencida ? `<a class="mp grande" href="${esc(pago)}">Pagar en línea ${mx(anticipo)}<small>Tarjeta u OXXO, seguro con Mercado Pago</small></a>` : ""}
+        <a class="wa${enLinea ? ' tr' : ''}" href="https://wa.me/${wa}?text=${msgWA}" target="_blank" rel="noopener">${esVencida ? 'Pedir cotización nueva' : (pago ? 'Prefiero pagar por transferencia' : 'Quiero apartar mi fecha')}</a>
         <a class="gh" href="#" onclick="window.print();return false;">Descargar en PDF</a>
       </div>
       <a class="volver" href="${p.sitio}">← Conocer ${esc(p.sitioNombre)}</a>
@@ -574,7 +596,7 @@ function cotizacion(d){
 /* La URL de esta misma página sin el `?pdf=1` que dispara la impresión: si se
    colara en el enlace del PDF, abrirlo volvería a lanzar el diálogo de imprimir. */
 function ligaViva(){
-  return location.href.split('#')[0].split('?')[0] + location.hash;
+  return location.href.split('#')[0].replace(/[?&]pdf=1/, '') + location.hash;
 }
 
 function pintar(){
