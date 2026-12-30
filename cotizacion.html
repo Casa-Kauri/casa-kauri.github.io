@@ -227,7 +227,7 @@
 
 <div class="doc" id="doc"></div>
 
-<script src="kauri-precios.js?v=17"></script>
+<script src="kauri-precios.js?v=18"></script>
 <script>
 /* Datos fijos de cada alojamiento. Son DOS propiedades distintas, en dos pueblos
    distintos: nunca firmar el departamento como "Casa Kauri". */
@@ -427,11 +427,13 @@ function ligaPago(d){
   const prop = d.prop === 'depto' ? 'depa' : 'casa', T = KAURI_TARIFAS[prop], g = +((String(d.huespedes).match(/\d+/) || [])[0] || T.incluidos);
   if(g > T.max || d.checkin <= new Date(Date.now() - 216e5).toISOString().slice(0,10)) return '';
   const f = s => new Date(s + 'T12:00:00');
-  for(const pct of [50,30]){
-    const P = kauriPrecio(prop, f(d.checkin), f(d.checkout), 0, {busy:null, cupon:d.cupon, pct:pct}, g);
+  // 30 dic 2026: si el folio trae un precio acordado, se busca el cupón personal (sin tipo) que da ese mismo total, para que también se pague en línea
+  const cods = [d.cupon || ''].concat(d.cupon ? [] : Object.keys(T.cupones || {}).filter(c => !T.cupones[c].tipo));
+  for(const cu of cods) for(const pct of [50,30]){
+    const P = kauriPrecio(prop, f(d.checkin), f(d.checkout), 0, {busy:null, cupon:cu, pct:pct}, g);
     if(P.total === d.total && P.anticipo === d.anticipo)
       return 'apartar.html?p=' + prop + '&in=' + d.checkin + '&out=' + d.checkout + '&g=' + g + '&pct=' + pct
-        + (d.cupon ? '&cupon=' + encodeURIComponent(d.cupon) : '');
+        + (cu ? '&cupon=' + encodeURIComponent(cu) : '');
   }
   return '';
 }

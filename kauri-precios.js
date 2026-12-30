@@ -28,6 +28,7 @@ window.KAURI_TARIFAS = {
       MONTSERRAT: { desde: "2027-01-03", hasta: "2027-01-29", noche: 3700, vence: "2026-11-25" },   // Montserrat (IG): pedía 2–5 ene, el 2 ocupado → 3–5 ene a $3,700 (Dalí, 18 nov 2026)
       JP: { desde: "2027-01-06", hasta: "2027-01-11", noche: 3700, vence: "2026-11-30" },   // Jp (WhatsApp, 8 personas, 5 noches): enero a $3,700 (Dalí, 24 nov 2026)
       DIAN: { desde: "2027-01-03", hasta: "2027-01-05", noche: 3700, vence: "2026-11-30" },   // Dian (WhatsApp, 5 personas): Año Nuevo ocupado → 3–5 ene a $3,700 (Dalí, 24 nov 2026)
+      PASCUA7: { desde: "2027-03-28", hasta: "2027-04-04", noche: 4200, minimo: 7, vence: "2027-01-09" },   // Angie (WhatsApp): semana completa de Pascua, $30,000 con limpieza (Dalí, 30 dic 2026). minimo = noches que debe tener la estancia
       MARY3X2: { tipo: "nocheGratis", vence: "2027-10-12" },   // regalo a Mary, huésped que comentó el anuncio (12 oct 2026)
       FLORECITA3X2: { tipo: "nocheGratis", vence: "2027-10-29" },   // regalo a rockera_florecita10, huésped que dejó reseña en IG (29 oct 2026)
       /* tipo "tope": cualquier fecha; la noche queda en "noche" solo si estaba arriba (nunca sube un precio) y no toca
@@ -101,6 +102,7 @@ window.kauriPrecio = function (prop, llegada, salida, mascotas, ctx, personas) {
   var diasFaltan = Math.round((new Date(llegada) - hoy) / 864e5);
   var codigo = String((ctx && ctx.cupon) || "").trim().toUpperCase(), cup = T.cupones && T.cupones[codigo], usoCupon = false;
   var cupVencido = !!(cup && cup.vence && k(hoy) > cup.vence), cupVence = cup ? cup.vence || "" : ""; if (cupVencido) cup = null;
+  if (cup && cup.minimo && Math.round((new Date(salida) - new Date(llegada)) / 864e5) < cup.minimo) cup = null;
   var cupTemporada = false;
   var grupos = {}, orden = [], noches = 0, subtotal = 0, especial = false, ahorro = 0;
   for (var d = new Date(llegada); d < salida; d.setDate(d.getDate() + 1)) {
