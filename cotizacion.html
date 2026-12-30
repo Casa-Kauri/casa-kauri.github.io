@@ -511,7 +511,7 @@ function cotizacion(d){
     : '';
 
   const msgWA = encodeURIComponent(
-    'Hola, soy ' + (d.nombre || '') + '. Quiero apartar' + (enLinea ? ' por transferencia' : '') + ' la cotización ' + (d.folio || '') +
+    'Hola' + (d.nombre && d.nombre !== 'Estimado huésped' ? ', soy ' + d.nombre : '') + '. Quiero apartar' + (enLinea ? ' por transferencia' : '') + ' la cotización ' + (d.folio || '') +
     ' (' + fechaCorta(d.checkin) + ' al ' + fechaCorta(d.checkout) + ').'
   );
 
@@ -534,7 +534,7 @@ function cotizacion(d){
     <div class="stamp"><span>Cotización${esVencida ? ' vencida' : ''}</span></div>
 
     <div class="pad">
-      <p class="greet">Hola <strong>${esc(d.nombre)}</strong>, aquí está tu cotización
+      <p class="greet">Hola${d.nombre === 'Estimado huésped' ? '' : ' <strong>' + esc(d.nombre) + '</strong>'}, aquí está tu cotización
          para ${esc(p.firma)}. Cualquier ajuste, dínoslo y la rehacemos.</p>
 
       ${bloqueVigencia}
