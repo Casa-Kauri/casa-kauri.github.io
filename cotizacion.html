@@ -164,7 +164,9 @@
   /* 30 dic 2026, Dalí: pago en línea en grande y transferencia abierta, como prefieran */
   .cta a.mp.grande{padding:22px 18px; font-size:19px; line-height:1.25; letter-spacing:.02em; text-transform:none; border-radius:10px; box-shadow:0 8px 20px rgba(0,120,180,.25);}
   .cta a.mp.grande small{display:block; margin-top:7px; font-size:14px; font-weight:400; letter-spacing:0;}
-  .cta .comopagar{grid-column:1 / -1; text-align:center; font:700 20px/1.3 'Source Sans 3'; color:var(--primary-color);}
+  /* 30 dic 2026, Dalí: un solo botón; transferencia y Airbnb se mencionan abajo */
+  .cta .opciones{grid-column:1 / -1; margin:4px 0 0; text-align:center;}
+  .cta .opciones a{display:inline; padding:0; font:inherit; letter-spacing:0; text-transform:none; text-decoration:underline; color:var(--highlight-color); background:none;}
   .cta a.wa.tr{padding:18px; font-size:16px; line-height:1.25; letter-spacing:.02em; text-transform:none; border-radius:10px;}
   .cta .wa{background:#25D366; color:#fff;}
   .cta .wa:hover{background:#1da851;}
@@ -514,7 +516,7 @@ function cotizacion(d){
     ? `<h3>Lo que incluye</h3><ul class="incl">${incluye.map(l => '<li>' + esc(l) + '</li>').join('')}</ul>`
     : '';
 
-  const msgWA = encodeURIComponent(
+  const ligaWA = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(
     'Hola' + (d.nombre && d.nombre !== 'Estimado huésped' ? ', soy ' + d.nombre : '') + '. Quiero apartar' + (enLinea ? ' por transferencia' : '') + ' la cotización ' + (d.folio || '') +
     ' (' + fechaCorta(d.checkin) + ' al ' + fechaCorta(d.checkout) + ').'
   );
@@ -570,12 +572,12 @@ function cotizacion(d){
       <h3>¿Quién te cobra?</h3><p>Los dueños, sin intermediarios. Es ${d.prop === 'depto' ? 'el mismo departamento' : 'la misma casa'} de <a href="https://www.airbnb.mx/rooms/${airbnb[0]}" target="_blank" rel="noopener">nuestro Airbnb, con ${airbnb[1]}</a>. ${pago ? 'El pago en línea va por Mercado Pago: tarjeta, OXXO o transferencia. ' : ''}Solo atendemos en el 56 2854 4253; si quieres, te enseñamos el lugar por videollamada.</p>
 
       <div class="cta">
-        ${enLinea ? '<div class="comopagar">Aparta como prefieras</div>' : ''}
-        ${d.mp && !esVencida && anticipo ? `<a class="mp grande" href="https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=${d.mp}" target="_blank" rel="noopener">Pagar en línea ${mx(anticipo)}<small>Tarjeta u OXXO, seguro con Mercado Pago</small></a>` : ""}
-        ${pago && !d.mp && !esVencida ? `<a class="mp grande" href="${esc(pago)}">Pagar en línea ${mx(anticipo)}<small>Tarjeta u OXXO, seguro con Mercado Pago</small></a>` : ""}
-        <a class="wa${enLinea ? ' tr' : ''}" href="https://wa.me/${wa}?text=${msgWA}" target="_blank" rel="noopener">${esVencida ? 'Pedir cotización nueva' : (pago ? 'Prefiero pagar por transferencia' : 'Quiero apartar mi fecha')}</a>
-        <a class="gh" href="#" onclick="window.print();return false;">Descargar en PDF</a>
+        ${d.mp && !esVencida && anticipo ? `<a class="mp grande" href="https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=${d.mp}" target="_blank" rel="noopener">Pagar en línea ${mx(anticipo)}<small>Tarjeta u OXXO, seguro con Mercado Pago</small></a>`
+          : pago && !esVencida ? `<a class="mp grande" href="${esc(pago)}">Pagar en línea ${mx(anticipo)}<small>Tarjeta u OXXO, seguro con Mercado Pago</small></a>`
+          : `<a class="wa tr" href="${ligaWA}" target="_blank" rel="noopener">${esVencida ? 'Pedir cotización nueva' : 'Apartar mi fecha'}</a>`}
+        ${esVencida ? '' : `<p class="opciones">${enLinea ? `Si prefieres <strong>transferencia</strong>, <a href="${ligaWA}" target="_blank" rel="noopener">escríbenos por WhatsApp</a> y te pasamos los datos. ` : 'Puedes pagar por <strong>transferencia</strong>. '}También puedes reservar en <a href="https://www.airbnb.mx/rooms/${airbnb[0]}" target="_blank" rel="noopener">nuestro Airbnb</a>; ahí sale más caro por las comisiones de la plataforma. Como gustes.</p>`}
       </div>
+      <a class="volver" href="#" onclick="window.print();return false;">Descargar en PDF</a>
       <a class="volver" href="${p.sitio}">← Conocer ${esc(p.sitioNombre)}</a>
 
       <div class="solopdf">
