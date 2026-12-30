@@ -23,7 +23,7 @@
   body{
     margin:0; background:#eef2f6; color:var(--ink);
     font:400 16px/1.7 'Source Sans 3', system-ui, sans-serif;
-    -webkit-font-smoothing:antialiased;
+    -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%; text-size-adjust:100%;
   }
   a{color:var(--highlight-color);}
 
@@ -118,6 +118,10 @@
   table.detail td{padding:11px 0; border-bottom:1px solid #e6ecf2; font-size:15px;}
   table.detail td:first-child{color:var(--muted);}
   table.detail td:last-child{text-align:right; color:var(--primary-color); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  /* 30 dic 2026: «8 adultos y 2 menores de cortesía · 10 personas» no bajaba de línea y la tabla se salía del cuadro en el celular */
+  table.detail td{overflow-wrap:anywhere; vertical-align:top;}
+  table.detail td:first-child{padding-right:14px;}
+  table.detail tr.txt td:last-child{white-space:normal;}
   table.detail tr.tot td{font-weight:700; font-size:17px; border-bottom:2px solid var(--primary-color);}
   table.detail tr.tot td:first-child{color:var(--primary-color);}
   table.detail tr.dep td{color:var(--muted); font-size:14px;}
@@ -447,8 +451,8 @@ function cotizacion(d){
      hay ahorro: un ancla igual o menor que el precio cobrado destruye la confianza. */
   const esp = (d.especial && d.especial.ahorro > 0) ? d.especial : null;
   const cuerpo =
-      `<tr><td>Folio</td><td>${esc(d.folio)}</td></tr>`
-    + `<tr><td>Huéspedes</td><td>${esc(d.huespedes)} persona${d.huespedes == 1 ? '' : 's'}</td></tr>`
+      `<tr class="txt"><td>Folio</td><td>${esc(d.folio)}</td></tr>`
+    + `<tr class="txt"><td>Huéspedes</td><td>${esc(d.huespedes)} persona${d.huespedes == 1 ? '' : 's'}</td></tr>`
     + (n ? `<tr><td>Noches</td><td>${n}</td></tr>` : '')
     + (esp ? `<tr class="lista"><td>Tarifa normal (${esp.n} × ${mx(esp.base)})</td><td>${mx(esp.hospedajeBase)}</td></tr>` : '')
     + items.map(it => `<tr><td>${esc(it[0])}</td><td>${mx(it[1])}</td></tr>`).join('')
